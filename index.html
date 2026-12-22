@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sheraton Pilar Hotel & Convention Center</title>
+<meta name="description" content="Hospedaje, spa, gastronomía y eventos en Sheraton Pilar.">
+<meta name="theme-color" content="#EFEAE4">
+<meta property="og:title" content="Sheraton Pilar Hotel & Convention Center">
+<meta property="og:description" content="Hospedaje, spa, gastronomía y eventos en Sheraton Pilar.">
+<link rel="icon" href="logo.svg">
+<style>
+  @font-face { font-family: Titulos; src: url(GTSuperDisplay-Regular.woff2); font-display: swap; }
+  @font-face { font-family: Titulos; src: url(Titulos-Italica.woff2); font-style: italic; font-display: swap; }
+  @font-face { font-family: Textos; src: url(Akhbar.woff2); font-display: swap; }
+  :root {
+    --crema: #EFEAE4;
+    --gris: #3D3D3F;
+    --blanco: #FFFFFF;
+    --violeta: #BEADD1;
+    --gris-suave: #66625F;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 40px 20px calc(28px + env(safe-area-inset-bottom));
+    background: var(--crema); color: var(--gris);
+    font: 400 18px/1.35 Textos, Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  header, main, footer { width: 100%; max-width: 460px; }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible { outline: 2px solid var(--gris); outline-offset: 3px; }
+
+  header { text-align: center; }
+  #logo { display: block; width: 190px; height: auto; margin: 0 auto; }
+  #bajada { margin: 24px auto 0; font: 400 23px/1.25 Titulos, Georgia, serif; text-wrap: balance; }
+
+  main { flex: 1; padding: 28px 0 40px; }
+  .volver { display: inline-block; padding: 10px 12px 10px 0; color: var(--gris-suave); }
+  h1 { font: 400 32px/1.15 Titulos, Georgia, serif; margin: 2px 0 20px; text-wrap: balance; }
+
+  ul { list-style: none; padding: 0; display: grid; gap: 10px; }
+  .item {
+    display: flex; align-items: center; gap: 16px;
+    min-height: 64px; padding: 13px 20px;
+    background: var(--blanco); border-radius: 6px;
+    transition: background-color .15s;
+  }
+  .item span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .item b { display: block; font: 400 20px/1.25 Titulos, Georgia, serif; }
+  em { font-style: italic; }
+  .item small { display: block; font-size: 17px; margin-top: 2px; color: var(--gris-suave); }
+  .item svg { flex: none; width: 18px; height: 18px; }
+  .item.destacado { background: var(--violeta); }
+  .item.destacado small { color: var(--gris); }
+  .item:active { background: var(--gris); color: var(--blanco); }
+  .item:active small { color: var(--blanco); }
+  @media (hover: hover) {
+    .item:hover { background: var(--gris); color: var(--blanco); }
+    .item:hover small { color: var(--blanco); }
+  }
+
+  footer { text-align: center; font-size: 17px; color: var(--gris-suave); }
+  #redes { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; margin-bottom: 8px; }
+  #redes a { padding: 10px 0; color: var(--gris); text-decoration: underline; text-underline-offset: 4px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    main.entra { animation: entra .25s ease-out; }
+    @keyframes entra { from { opacity: 0; transform: translateY(6px); } }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="#" aria-label="Inicio"><img id="logo" alt="Sheraton Pilar Hotel & Convention Center" width="270" height="168" src="logo.svg"></a>
+  <p id="bajada"></p>
+</header>
+
+<main id="menu"><p>Cargando…</p></main>
+
+<footer>
+  <nav id="redes" aria-label="Redes sociales"></nav>
+  <p id="direccion"></p>
+</footer>
+
+<noscript><a href="https://www.sheraton-pilar.com.ar">Ir a sheraton-pilar.com.ar</a></noscript>
+
+<script>
+// ÚNICO DATO A CONFIGURAR: el ID del Google Sheet
+// (la parte del link entre /d/ y /edit)
+const SHEET_ID = '1g0yW2_D6GciarNs_blIIVe6qQEBNrMZNMt5pL-e_XQQ';
+
+const REDES = ['Instagram', 'Facebook', 'TikTok', 'YouTube', 'LinkedIn'];
+const $ = id => document.getElementById(id);
+let links = [], info = {};
+
+// Lee una pestaña del Sheet y devuelve las filas como listas de celdas
+function leerPestania(nombre) {
+  return new Promise((ok, error) => {
+    const fn = 'sheet_' + nombre;
+    const s = document.createElement('script');
+    const reloj = setTimeout(() => error(new Error('Sin respuesta: ' + nombre)), 12000);
+    window[fn] = r => {
+      clearTimeout(reloj);
+      if (r.status === 'error') return error(new Error('No se pudo leer: ' + nombre));
+      ok(r.table.rows.map(f => f.c.map(c => (c && c.v != null) ? c.v : '')));
+    };
+    s.onerror = () => { clearTimeout(reloj); error(new Error('Sin acceso: ' + nombre)); };
+    s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?headers=1&sheet=${nombre}` +
+            `&tqx=${encodeURIComponent('out:json;responseHandler:' + fn)}&_=${Date.now()}`;
+    document.head.append(s);
+  });
+}
+
+const texto = v => String(v ?? '').trim();
+const slug = t => texto(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// Completa https:// si falta y descarta cualquier link que no sea válido
+function url(v) {
+  v = texto(v);
+  if (!v) return '';
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v;
+  return /^(https?|mailto|tel):/i.test(v) ? v : '';
+}
+
+function cargar(datos) {
+  links = datos.links.map(f => {
+    const menu = slug(f[0]);
+    return {
+      menu: menu === 'inicio' ? '' : menu,
+      titulo: texto(f[1]), id: slug(f[1]), detalle: texto(f[2]),
+      conLink: texto(f[3]) !== '', link: url(f[3]),
+      destacado: f[4] === true, oculto: f[5] === true
+    };
+  }).filter(l => l.titulo && !l.oculto);
+  info = Object.fromEntries(datos.info.map(f => [slug(f[0]), texto(f[1])]));
+  dibujar();
+}
+
+const hijos = id => links.filter(l => l.menu === id && (l.conLink ? l.link : links.some(h => h.menu === l.id)));
+
+function crear(tag, clase, contenido) {
+  const e = document.createElement(tag);
+  if (clase) e.className = clase;
+  // Lo que va entre *asteriscos* sale en itálica
+  if (contenido) contenido.split(/\*([^*]+)\*/).forEach((t, i) => {
+    if (i % 2) { const em = document.createElement('em'); em.textContent = t; e.append(em); }
+    else e.append(t);
+  });
+  return e;
+}
+
+function dibujar() {
+  const id = location.hash.slice(1);
+  const actual = id && links.find(l => l.id === id && !l.conLink);
+  const main = $('menu');
+  main.replaceChildren();
+
+  if (actual) {
+    const padre = links.find(l => l.id === actual.menu && !l.conLink);
+    const volver = crear('a', 'volver', '‹ ' + (padre ? padre.titulo.replace(/\*/g, '') : 'Inicio'));
+    volver.href = '#' + (padre ? padre.id : '');
+    main.append(volver, crear('h1', '', actual.titulo));
+  }
+
+  const ul = crear('ul');
+  for (const l of hijos(actual ? actual.id : '')) {
+    const a = crear('a', 'item' + (l.destacado ? ' destacado' : ''));
+    a.href = l.conLink ? l.link : '#' + l.id;
+    const t = crear('span');
+    t.append(crear('b', '', l.titulo));
+    if (l.detalle) t.append(crear('small', '', l.detalle));
+    a.append(t);
+    // Flecha simple = abre un submenú · flecha diagonal = sale a un link
+    a.insertAdjacentHTML('beforeend',
+      `<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="${
+        l.conLink ? 'M5 13 13 5M6 5h7v7' : 'm7 4 5 5-5 5'}"/></svg>`);
+    const li = crear('li');
+    li.append(a);
+    ul.append(li);
+  }
+  main.append(ul);
+
+  $('bajada').replaceChildren(...crear('p', '', actual ? '' : info.bajada).childNodes);
+  $('bajada').hidden = !$('bajada').textContent;
+  $('direccion').textContent = info.direccion || '';
+  $('redes').replaceChildren(...REDES.filter(r => url(info[slug(r)])).map(r => {
+    const a = crear('a', '', r);
+    a.href = url(info[slug(r)]);
+    return a;
+  }));
+}
+
+addEventListener('hashchange', () => {
+  dibujar();
+  scrollTo(0, 0);
+  $('menu').classList.remove('entra');
+  void $('menu').offsetWidth;
+  $('menu').classList.add('entra');
+});
+
+// Muestra al instante la última versión guardada y la actualiza con el Sheet
+const GUARDADO = 'links-' + SHEET_ID;
+let previo = null;
+try { previo = localStorage.getItem(GUARDADO); if (previo) cargar(JSON.parse(previo)); } catch (e) { previo = null; }
+
+Promise.all([leerPestania('Links'), leerPestania('Info')])
+  .then(([l, i]) => {
+    const nuevo = JSON.stringify({ links: l, info: i });
+    if (nuevo !== previo) cargar({ links: l, info: i });
+    try { localStorage.setItem(GUARDADO, nuevo); } catch (e) {}
+  })
+  .catch(e => {
+    console.error(e.message);
+    if (previo) return;
+    const a = crear('a', 'item');
+    a.href = 'https://www.sheraton-pilar.com.ar';
+    a.append(crear('span', '', 'Visitá sheraton-pilar.com.ar'));
+    $('menu').replaceChildren(a);
+  });
+</script>
+</body>
+</html>
